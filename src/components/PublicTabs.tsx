@@ -2,13 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import {
   HIRING_TRAINING_AMOUNT,
   JOB_POSTING_PLANS,
 } from "@/lib/job-posting-plans";
-
-type ContactService = "full_recruitment" | "hiring_training";
 
 const phoneTrainingModules = [
   {
@@ -37,63 +35,17 @@ const phoneTrainingModules = [
   },
 ] as const;
 
-export type PublicTab = "jobs" | "pricing" | "training";
+export type PublicTab = "jobs" | "pricing" | "training" | "contact";
 
 export default function PublicTabs({
   activeTab,
 }: {
   activeTab: PublicTab;
 }) {
-  const [contactService, setContactService] =
-    useState<ContactService>("full_recruitment");
-  const [contactOpen, setContactOpen] = useState(false);
-  const [contactSubmitting, setContactSubmitting] = useState(false);
-  const [contactError, setContactError] = useState("");
-  const [contactSent, setContactSent] = useState(false);
-
-  function openContactForm(service: ContactService) {
-    setContactService(service);
-    setContactError("");
-    setContactSent(false);
-    setContactOpen(true);
-  }
-
-  async function submitContactInquiry(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setContactSubmitting(true);
-    setContactError("");
-    const formElement = event.currentTarget;
-    const form = new FormData(formElement);
-    try {
-      const response = await fetch("/api/contact-inquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.get("name"),
-          companyName: form.get("companyName"),
-          email: form.get("email"),
-          phone: form.get("phone"),
-          service: contactService,
-          message: form.get("message"),
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || "Could not send your inquiry.");
-      }
-      setContactSent(true);
-      formElement.reset();
-    } catch (error) {
-      setContactError(
-        error instanceof Error ? error.message : "Could not send your inquiry.",
-      );
-    } finally {
-      setContactSubmitting(false);
-    }
-  }
-
   return (
     <div className="public-tabs-content">
+      {activeTab === "jobs" && <EarningsCalculator />}
+
       {activeTab === "training" && <section className="sales-training-section" id="sales-training">
         <div className="sales-training-inner">
           <div className="training-offer">
@@ -120,12 +72,12 @@ export default function PublicTabs({
                 <span> / hiring &amp; training package</span>
                 <p>Bundle with any Hiring Plan and save 15% on team cohorts.</p>
               </div>
-              <button
+              <Link
+                href="/contact?service=hiring_training"
                 className="button button-dark"
-                onClick={() => openContactForm("hiring_training")}
               >
                 Contact us <span>→</span>
-              </button>
+              </Link>
             </div>
           </div>
           <div className="sales-101-grid">
@@ -140,7 +92,6 @@ export default function PublicTabs({
               <p>Thank the interviewer, connect one strength to the role, and ask about the team’s coaching and first-month goals.</p>
             </article>
           </div>
-          <EarningsCalculator />
         </div>
       </section>}
 
@@ -205,12 +156,12 @@ export default function PublicTabs({
                 <li><strong>Onsite Interview Preparation</strong><span>Dedicated coaching and role briefing so finalists arrive prepared for the final round.</span></li>
                 <li><strong>Full Recruitment Consultant Service</strong><span>Pipeline strategy, salary benchmarking, feedback loops, and offer closing.</span></li>
               </ul>
-              <button
+              <Link
+                href="/contact?service=full_recruitment"
                 className="button button-dark"
-                onClick={() => openContactForm("full_recruitment")}
               >
                 Contact us <span>→</span>
-              </button>
+              </Link>
             </article>
             <article className="pricing-card pricing-service-card">
               <span className="eyebrow">HIRING + TRAINING</span>
@@ -225,12 +176,12 @@ export default function PublicTabs({
                 <li>Training after you hire</li>
                 <li>Practical entry-level phone skills</li>
               </ul>
-              <button
+              <Link
+                href="/contact?service=hiring_training"
                 className="button button-dark"
-                onClick={() => openContactForm("hiring_training")}
               >
                 Contact us <span>→</span>
-              </button>
+              </Link>
             </article>
           </div>
         </div>
@@ -252,154 +203,15 @@ export default function PublicTabs({
             <strong>About Hirzo</strong>
             <span>We help new talent find a first sales role and help growing teams meet their next great hire.</span>
           </div>
-          <form
-            className="footer-contact-form"
-            onSubmit={(event) => void submitContactInquiry(event)}
-          >
-            <strong>Contact us</strong>
-            {contactSent ? (
-              <p role="status">Thanks for reaching out. We’ll be in touch.</p>
-            ) : (
-              <>
-                <div className="footer-contact-fields">
-                  <input aria-label="Your name" name="name" placeholder="Your name" required minLength={2} maxLength={120} />
-                  <input aria-label="Company" name="companyName" placeholder="Company" required minLength={2} maxLength={120} />
-                  <input aria-label="Work email" type="email" name="email" placeholder="Work email" required maxLength={254} />
-                  <input aria-label="Phone (optional)" type="tel" name="phone" placeholder="Phone (optional)" maxLength={40} />
-                </div>
-                <textarea aria-label="How can we help?" name="message" placeholder="How can we help?" required minLength={10} maxLength={2000} rows={3} />
-                {contactError && <p className="form-error" role="alert">{contactError}</p>}
-                <button className="button button-dark" type="submit" disabled={contactSubmitting}>
-                  {contactSubmitting ? "Sending…" : "Send message"} <span>→</span>
-                </button>
-              </>
-            )}
-          </form>
           <div className="footer-links">
-            <a href="#about-us">About us</a>
+            <Link href="/#about-us">About us</Link>
+            <Link href="/contact">Contact us</Link>
             <Link href="/workspace">Employer workspace</Link>
           </div>
           <small>© {new Date().getFullYear()} Hirzo. Made for what’s next.</small>
         </div>
       </footer>
 
-      {contactOpen && (
-        <div
-          className="modal-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget && !contactSubmitting) {
-              setContactOpen(false);
-            }
-          }}
-        >
-          <section
-            className="job-modal contact-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="contact-inquiry-title"
-          >
-            <div className="modal-heading">
-              <div>
-                <div className="eyebrow">TELL US WHAT YOU NEED</div>
-                <h2 id="contact-inquiry-title">
-                  {contactService === "full_recruitment"
-                    ? "Complete recruitment solution"
-                    : "Hiring & training"}
-                </h2>
-              </div>
-              <button
-                className="icon-button close-button"
-                aria-label="Close"
-                disabled={contactSubmitting}
-                onClick={() => setContactOpen(false)}
-              >
-                ×
-              </button>
-            </div>
-            {contactSent ? (
-              <div className="contact-success" role="status">
-                <strong>Thanks for getting in touch.</strong>
-                <p>
-                  Your inquiry has been sent to the Hirzo back office. We&apos;ll
-                  follow up with you.
-                </p>
-                <button
-                  className="button button-dark"
-                  onClick={() => setContactOpen(false)}
-                >
-                  Done
-                </button>
-              </div>
-            ) : (
-              <form
-                className="form-stack modal-form"
-                onSubmit={(event) => void submitContactInquiry(event)}
-              >
-                <p className="contact-modal-copy">
-                  Share a few details and our team will be in touch about this{" "}
-                  {contactService === "full_recruitment"
-                    ? `£${JOB_POSTING_PLANS.full_recruitment.amount} recruitment service`
-                    : `£${HIRING_TRAINING_AMOUNT.toLocaleString("en-GB")} hiring and training service`}
-                  .
-                </p>
-                <div className="form-row">
-                  <label>
-                    Your name
-                    <input name="name" required minLength={2} maxLength={120} />
-                  </label>
-                  <label>
-                    Company
-                    <input
-                      name="companyName"
-                      required
-                      minLength={2}
-                      maxLength={120}
-                    />
-                  </label>
-                </div>
-                <div className="form-row">
-                  <label>
-                    Work email
-                    <input
-                      type="email"
-                      name="email"
-                      required
-                      maxLength={254}
-                    />
-                  </label>
-                  <label>
-                    Phone (optional)
-                    <input type="tel" name="phone" maxLength={40} />
-                  </label>
-                </div>
-                <label>
-                  How can we help?
-                  <textarea
-                    name="message"
-                    required
-                    minLength={10}
-                    maxLength={2000}
-                    rows={4}
-                    placeholder="Tell us about the sales role or training you need."
-                  />
-                </label>
-                {contactError && (
-                  <p className="form-error" role="alert">
-                    {contactError}
-                  </p>
-                )}
-                <button
-                  className="button button-dark"
-                  type="submit"
-                  disabled={contactSubmitting}
-                >
-                  {contactSubmitting ? "Sending…" : "Send inquiry"} <span>→</span>
-                </button>
-              </form>
-            )}
-          </section>
-        </div>
-      )}
     </div>
   );
 }

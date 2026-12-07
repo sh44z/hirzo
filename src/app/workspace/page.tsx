@@ -1321,9 +1321,10 @@ export default function WorkspacePage() {
 
   async function copyJobLink(job: Job) {
     try {
-      const link = new URL("/", window.location.origin);
-      link.searchParams.set("job", job.id);
-      link.hash = "opportunities";
+      const link = new URL(
+        `/jobs/${encodeURIComponent(job.id)}`,
+        window.location.origin,
+      );
       await navigator.clipboard.writeText(link.toString());
       setCopiedJobId(job.id);
       window.setTimeout(
@@ -1762,6 +1763,16 @@ export default function WorkspacePage() {
                           ? "Opening checkout…"
                           : `Renew · £${getJobPostingPrice(job.postingPlan || "basic")}`}
                       </button>
+                      {job.status === "published" ? (
+                        <button
+                          className="button button-light small-button"
+                          onClick={() => void copyJobLink(job)}
+                        >
+                          {copiedJobId === job.id ? "Link copied" : "Copy job link"}
+                        </button>
+                      ) : (
+                        <span className="field-hint">Publish to share</span>
+                      )}
                     </div>
                     <section className="job-applicants">
                       <div className="job-applicants-heading">
@@ -1775,22 +1786,8 @@ export default function WorkspacePage() {
                           <span className="empty-icon">✳</span>
                           <div>
                             <strong>No applicants yet</strong>
-                            <p>Share this job link to attract top talent.</p>
+                            <p>Copy the job link above to attract top talent.</p>
                           </div>
-                          {job.status === "published" ? (
-                            <button
-                              className="button button-light small-button"
-                              onClick={() => void copyJobLink(job)}
-                            >
-                              {copiedJobId === job.id
-                                ? "Link copied"
-                                : "Copy job link"}
-                            </button>
-                          ) : (
-                            <span className="field-hint">
-                              Publish this role to share it.
-                            </span>
-                          )}
                         </div>
                       ) : (
                         <>

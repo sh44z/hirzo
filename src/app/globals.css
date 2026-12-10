@@ -56,6 +56,7 @@ button { color: inherit; }
 .nav-tab:hover, .nav-tab.active { background: #eef2ff; color: #4338ca; }
 .nav-center a:hover, .nav-employer-link:hover { color: #4338ca; }
 .nav-actions { display: flex; align-items: center; gap: 27px; }
+.nav-actions .text-link { white-space: nowrap; }
 .nav-employer-link { color: #605d56; font-size: 13px; font-weight: 600; }
 .nav-cta { min-height: 40px; padding: 0 15px; font-size: 12px; }
 .hero-section { position: relative; min-height: 600px; overflow: hidden; background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 58%, #f5f3ff 100%); }
@@ -510,7 +511,7 @@ button { color: inherit; }
 }
 @media (max-width: 760px) {
   .public-nav { height: 68px; }.nav-inner, .hero-content, .trust-inner, .footer-inner { width: calc(100% - 38px); }
-  .nav-inner { gap: 7px; }.nav-center { display: flex; flex: 1; justify-content: center; gap: 0; margin-left: 0; overflow-x: auto; }.nav-tab { padding: 8px 9px; font-size: 11px; }.nav-actions { gap: 8px; }.nav-cta { min-height: 36px; padding: 0 9px; gap: 6px; font-size: 9px; }
+  .nav-inner { gap: 7px; }.nav-center { display: flex; flex: 1; justify-content: center; gap: 0; margin-left: 0; overflow-x: auto; }.nav-tab { padding: 8px 9px; font-size: 11px; }.nav-actions { gap: 8px; }.nav-actions .text-link { font-size: 9px; }.nav-cta { min-height: 36px; padding: 0 9px; gap: 6px; font-size: 9px; }
   .hero-section { min-height: 0; padding-bottom: 52px; }.hero-content { padding-top: 48px; }.hero-content h1 { font-size: clamp(42px, 9.5vw, 70px); letter-spacing: -3px; }
   .hero-copy { max-width: 330px; font-size: 13px; }.hero-search, .hero-quick-filters, .hero-trust-line { width: 100%; }.hero-search { min-height: 58px; }.hero-search input { min-width: 0; font-size: 10px; }.hero-search input:nth-of-type(2), .location-icon, .search-divider { display: none; }.hero-search button { min-width: 104px; gap: 7px; font-size: 10px; }.hero-footnote { width: 100%; gap: 10px; font-size: 8px; }
   .hero-decoration { display: none; }.hero-bottom-rule { right: 19px; left: 19px; font-size: 7px; }
@@ -524,7 +525,7 @@ button { color: inherit; }
   .admin-table { overflow-x: auto; }.table-header, .table-row { min-width: 760px; }.admin-inner .page-intro { flex-direction: row; align-items: end; }.admin-inner .page-intro h1 { font-size: 28px; }.admin-inner .page-intro > .button { flex: 0 0 auto; min-height: 36px; padding: 0 10px; font-size: 9px; }.admin-indicator { display: none; }
 }
 @media (max-width: 420px) {
-  .nav-inner { gap: 3px; }.nav-inner > .brand { width: 66px; }.nav-tab { padding: 8px 6px; font-size: 10px; }.nav-cta { min-height: 34px; padding: 0 7px; font-size: 8px; }.hero-tag { font-size: 10px; }.hero-copy { max-width: 290px; }.hero-search { padding: 5px; }.search-icon { margin: 0 6px; }.hero-search input { min-width: 0; font-size: 9px; }.hero-search button { min-width: 90px; }.trust-stat strong { font-size: 12px; }.trust-divider { height: 27px; }.modal-backdrop { padding: 12px; }.job-modal { padding: 22px 18px; }.form-row { grid-template-columns: 1fr; }.qualification-editor-row { flex-direction: column; }.remove-question { align-self: flex-end; }.admin-inner .page-intro { align-items: flex-start; flex-direction: column; }.admin-inner .page-intro > .button { min-height: 34px; }
+  .nav-inner { gap: 3px; }.nav-inner > .brand { width: 66px; }.nav-tab { padding: 8px 6px; font-size: 10px; }.nav-actions { gap: 5px; }.nav-actions .text-link { font-size: 8px; }.nav-cta { min-height: 34px; padding: 0 7px; font-size: 8px; }.hero-tag { font-size: 10px; }.hero-copy { max-width: 290px; }.hero-search { padding: 5px; }.search-icon { margin: 0 6px; }.hero-search input { min-width: 0; font-size: 9px; }.hero-search button { min-width: 90px; }.trust-stat strong { font-size: 12px; }.trust-divider { height: 27px; }.modal-backdrop { padding: 12px; }.job-modal { padding: 22px 18px; }.form-row { grid-template-columns: 1fr; }.qualification-editor-row { flex-direction: column; }.remove-question { align-self: flex-end; }.admin-inner .page-intro { align-items: flex-start; flex-direction: column; }.admin-inner .page-intro > .button { min-height: 34px; }
 }
 
 /* Backoffice management */
@@ -731,6 +732,7 @@ button { color: inherit; }
 .moderation-columns > strong { color: #555045; font-size: 10px; }
 .candidate-search { margin: 17px 0 12px; }
 .candidate-columns { grid-template-columns: minmax(220px, 2fr) 110px 120px 110px 60px; }
+.graduate-columns { grid-template-columns: minmax(200px, 2fr) minmax(140px, 1.3fr) 100px 110px 90px; }
 .admin-application-columns { grid-template-columns: minmax(180px, 1.5fr) minmax(130px, 1.1fr) minmax(140px, 1.2fr) 95px minmax(125px, 1fr) 90px; }
 .admin-application-columns select { min-width: 0; width: 100%; }
 .audit-columns { grid-template-columns: minmax(120px, 1fr) minmax(160px, 1.4fr) minmax(150px, 1.3fr) minmax(100px, 1fr) minmax(145px, 1.2fr); }

@@ -44,7 +44,7 @@ npm install
 npm run dev
 ```
 
-Visit `/` for the public job board, `/workspace` for employer registration/sign-in and job management, and `/backoffice` for platform administration. Backoffice admins can post roles for Hirzo or on behalf of an employer/recruiter account, choose confidential visibility, and review applications, update applicant stages, and download CVs. Employer and recruiter accounts use the same account type in the current system; applications for those roles are linked to the selected account and also appear in its workspace. Employers can edit a job's title, description, location, employment type, salary, visibility, and optional default candidate assignment, or delete a post from the workspace. Employers can optionally upload a PNG, JPEG, or WebP company logo (up to 500 KB) during registration; it appears on their job listings. Premium posts appear as featured roles and can be found with the Featured filter. Set `ADMIN_INITIAL_PASSWORD` before the first admin login. Signed-in admins can create and deactivate additional master accounts.
+Visit `/` for the public job board, `/graduates/signup` for fresh graduate signup and CV upload, `/workspace` for employer registration/sign-in and job management, and `/backoffice` for platform administration. Backoffice admins can post roles for Hirzo or on behalf of an employer/recruiter account, choose confidential visibility, review applications and graduate signups, update applicant stages, and download CVs. Employer and recruiter accounts use the same account type in the current system; applications for those roles are linked to the selected account and also appear in its workspace. Employers can edit a job's title, description, location, employment type, salary, visibility, and optional default candidate assignment, or delete a post from the workspace. Employers can optionally upload a PNG, JPEG, or WebP company logo (up to 500 KB) during registration; it appears on their job listings. Published jobs can be shared from the public job details view or employer workspace. Premium posts appear as featured roles and can be found with the Featured filter. Set `ADMIN_INITIAL_PASSWORD` before the first admin login. Signed-in admins can create and deactivate additional master accounts.
 
 Employers can mark a job post as confidential when creating or editing it. Confidential listings show “Confidential Company” publicly and omit the company name, logo, profile link, and company description/culture; the employer account and contact remain available to the job owner in the workspace.
 
@@ -173,6 +173,7 @@ Status values: `applied` → `shortlisted` → `interview` → `offer_extended` 
 | `GET` | `/api/jobs/public` | Published jobs |
 | `GET` | `/api/employers/:employerId/logo` | Public company logo image |
 | `POST` | `/api/applications` | Apply without an account |
+| `POST` | `/api/graduates` | Graduate signup with a PDF, DOC, or DOCX CV (multipart form data) |
 | `GET` / `POST` | `/api/assignments/:token` | Open and submit an assignment without an account |
 | `GET` / `POST` | `/api/virtual-interviews/:token` | Load questions and submit a video interview |
 | `POST` / `PUT` | `/api/virtual-interviews/:token/videos/:questionId` | Upload a video in 3 MB chunks and finalize it into GridFS |

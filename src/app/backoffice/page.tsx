@@ -52,6 +52,16 @@ type Candidate = {
   lastApplicationAt: string;
   status: "active" | "flagged" | "banned";
 };
+type GraduateSignup = {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  degree: string;
+  graduationYear?: number;
+  createdAt: string;
+  cvDownloadUrl: string;
+};
 type ModerationJob = {
   id: string;
   title: string;
@@ -122,7 +132,7 @@ type PlatformSettings = {
   maintenanceMode: boolean;
   notificationTemplates: NotificationTemplate[];
 };
-type Tab = "employers" | "roles" | "applications" | "moderation" | "candidates" | "sales_inquiries" | "settings" | "audit" | "accounts";
+type Tab = "employers" | "roles" | "applications" | "moderation" | "candidates" | "graduates" | "sales_inquiries" | "settings" | "audit" | "accounts";
 
 const employerStatuses: Array<{ value: EmployerStatus; label: string }> = [
   { value: "active", label: "Active" },
@@ -138,6 +148,7 @@ const tabs: Array<{ value: Tab; label: string; icon: string }> = [
   { value: "applications", label: "Applications", icon: "♙" },
   { value: "moderation", label: "Job moderation", icon: "▤" },
   { value: "candidates", label: "Talent", icon: "♙" },
+  { value: "graduates", label: "Graduate signups", icon: "♧" },
   { value: "sales_inquiries", label: "Sales inquiries", icon: "✉" },
   { value: "settings", label: "System settings", icon: "⚙" },
   { value: "audit", label: "Audit log", icon: "◷" },
@@ -163,6 +174,7 @@ export default function BackofficePage() {
   const [employers, setEmployers] = useState<Employer[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [graduates, setGraduates] = useState<GraduateSignup[]>([]);
   const [salesInquiries, setSalesInquiries] = useState<SalesInquiry[]>([]);
   const [jobs, setJobs] = useState<ModerationJob[]>([]);
   const [applications, setApplications] = useState<BackofficeApplication[]>([]);
@@ -205,10 +217,11 @@ export default function BackofficePage() {
       }
       const meData = await meResponse.json();
       setAdmin(meData.admin);
-      const [employerData, accountData, candidateData, jobData, applicationData, auditData, settingsData, inquiryData] = await Promise.all([
+      const [employerData, accountData, candidateData, graduateData, jobData, applicationData, auditData, settingsData, inquiryData] = await Promise.all([
         fetch("/api/admin/employers").then(readResponse<{ employers: Employer[] }>),
         fetch("/api/admin/accounts").then(readResponse<{ accounts: Account[] }>),
         fetch("/api/admin/candidates").then(readResponse<{ candidates: Candidate[] }>),
+        fetch("/api/admin/graduates").then(readResponse<{ graduates: GraduateSignup[] }>),
         fetch("/api/admin/jobs").then(readResponse<{ jobs: ModerationJob[] }>),
         fetch("/api/admin/applications").then(readResponse<{ applications: BackofficeApplication[] }>),
         fetch("/api/admin/audit").then(readResponse<{ logs: AuditLog[] }>),
@@ -218,6 +231,7 @@ export default function BackofficePage() {
       setEmployers(employerData.employers);
       setAccounts(accountData.accounts);
       setCandidates(candidateData.candidates);
+      setGraduates(graduateData.graduates);
       setSalesInquiries(inquiryData.inquiries);
       setJobs(jobData.jobs);
       setApplications(applicationData.applications);
@@ -610,6 +624,7 @@ export default function BackofficePage() {
               <span>{item.icon}</span>{item.label}
               {item.value === "moderation" && pendingJobs.length > 0 && <b className="nav-count">{pendingJobs.length}</b>}
               {item.value === "applications" && applications.length > 0 && <b className="nav-count">{applications.length}</b>}
+              {item.value === "graduates" && graduates.length > 0 && <b className="nav-count">{graduates.length}</b>}
               {item.value === "sales_inquiries" && salesInquiries.length > 0 && <b className="nav-count">{salesInquiries.length}</b>}
             </button>
           ))}
@@ -629,7 +644,7 @@ export default function BackofficePage() {
         <div className="workspace-inner admin-inner">
           <div className="page-intro">
             <div><div className="eyebrow">PLATFORM CONTROL</div><h1>{tab === "employers" ? "Employer accounts" : tab === "roles" ? "Post and manage roles" : tab === "applications" ? "Applicant inbox" : pageTitle}</h1>
-              <p>{tab === "employers" ? "Search, review, and manage every employer on Hirzo." : tab === "roles" ? "Post roles for Hirzo or on behalf of an employer or recruiter account." : tab === "applications" ? "Review applications and move candidates through the same hiring stages used in workspace." : tab === "moderation" ? "Review job posts before they reach job seekers." : tab === "candidates" ? "Review applicants, flag profiles, and manage data requests." : tab === "sales_inquiries" ? "Follow up with employers interested in recruitment and sales training." : tab === "settings" ? "Configure platform-wide defaults and maintenance." : tab === "audit" ? "A time-stamped record of administrative actions." : "Control who has access to the Hirzo backoffice."}</p>
+              <p>{tab === "employers" ? "Search, review, and manage every employer on Hirzo." : tab === "roles" ? "Post roles for Hirzo or on behalf of an employer or recruiter account." : tab === "applications" ? "Review applications and move candidates through the same hiring stages used in workspace." : tab === "moderation" ? "Review job posts before they reach job seekers." : tab === "candidates" ? "Review applicants, flag profiles, and manage data requests." : tab === "graduates" ? "Review graduate signups and securely download the CVs they shared with Hirzo." : tab === "sales_inquiries" ? "Follow up with employers interested in recruitment and sales training." : tab === "settings" ? "Configure platform-wide defaults and maintenance." : tab === "audit" ? "A time-stamped record of administrative actions." : "Control who has access to the Hirzo backoffice."}</p>
             </div>
             {tab === "accounts" && <button className="button button-dark" onClick={() => setShowAdd(true)}>＋ Add master account</button>}
             {tab === "roles" && <button className="button button-dark" onClick={() => { setEditingRole(null); setRoleQualificationQuestions([]); setRoleOwnerType("hirzo"); setShowRoleForm(true); }}>＋ Post a role</button>}
@@ -729,6 +744,20 @@ export default function BackofficePage() {
                   <button className="menu-danger" onClick={() => void updateCandidate(candidate, "erase")}>Erase application data</button>
                 </div></details>
               </div>)}
+            </div>
+          </section>}
+
+          {tab === "graduates" && <section className="job-management admin-table-section">
+            <div className="section-heading"><div><h2>Fresh graduate signups</h2><p>CVs submitted by early-career candidates from the graduate signup page.</p></div><span className="table-count">{graduates.length} signups</span></div>
+            <label className="admin-search candidate-search"><span aria-hidden="true">⌕</span><input aria-label="Search graduate signups" placeholder="Search by name, email, or degree" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+            <div className="admin-table">
+              <div className="table-header graduate-columns"><span>GRADUATE</span><span>DEGREE</span><span>GRADUATED</span><span>SIGNED UP</span><span>CV</span></div>
+              {graduates.filter((graduate) => `${graduate.fullName} ${graduate.email} ${graduate.degree}`.toLowerCase().includes(search.trim().toLowerCase())).map((graduate) => <div className="table-row graduate-columns" key={graduate.id}>
+                <div className="company-cell"><div className="company-monogram">{graduate.fullName.slice(0, 1).toUpperCase()}</div><div><strong>{graduate.fullName}</strong><small>{graduate.email}{graduate.phone ? ` · ${graduate.phone}` : ""}</small></div></div>
+                <span>{graduate.degree || "Not provided"}</span><span>{graduate.graduationYear || "Not provided"}</span><span className="table-secondary">{formatDate(graduate.createdAt)}</span>
+                <a className="table-action" href={graduate.cvDownloadUrl}>Download CV</a>
+              </div>)}
+              {graduates.length === 0 && <div className="table-empty">Graduate signups and their CVs will appear here when candidates register.</div>}
             </div>
           </section>}
 

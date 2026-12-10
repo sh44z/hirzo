@@ -163,6 +163,8 @@ export default function Home() {
   const [submitting, setSubmitting] = useState(false);
   const [cvParsing, setCvParsing] = useState(false);
   const [cvParseNotice, setCvParseNotice] = useState("");
+  const [copiedPublicJobId, setCopiedPublicJobId] = useState("");
+  const [shareNotice, setShareNotice] = useState("");
   const candidateNameRef = useRef<HTMLInputElement>(null);
   const candidateEmailRef = useRef<HTMLInputElement>(null);
   const candidatePhoneRef = useRef<HTMLInputElement>(null);
@@ -191,6 +193,26 @@ export default function Home() {
     setQualificationMismatches([]);
     setConfirmQualificationMismatch(false);
     setApplicationError("");
+    setShareNotice("");
+  }
+
+  async function copyPublicJobLink(job: Job) {
+    try {
+      const link = new URL(`/jobs/${encodeURIComponent(job.id)}`, window.location.origin);
+      await navigator.clipboard.writeText(link.toString());
+      setCopiedPublicJobId(job.id);
+      setShareNotice("Job link copied. Share it with someone who might be a great fit.");
+      window.setTimeout(
+        () => setCopiedPublicJobId((current) => current === job.id ? "" : current),
+        2200,
+      );
+    } catch (copyError) {
+      setShareNotice(
+        copyError instanceof Error
+          ? `Could not copy the job link: ${copyError.message}`
+          : "Could not copy the job link.",
+      );
+    }
   }
 
   useEffect(() => {
@@ -439,6 +461,9 @@ export default function Home() {
             <button className={activeTab === "training" ? "nav-tab active" : "nav-tab"} onClick={() => selectTab("training")}>Training</button>
           </div>
           <div className="nav-actions">
+            <Link href="/graduates/signup" className="text-link">
+              Graduate sign up
+            </Link>
             <Link href="/workspace" className="button button-dark nav-cta">
               Post a job <span>↗</span>
             </Link>
@@ -1180,6 +1205,12 @@ export default function Home() {
                     Close
                   </button>
                   <button
+                    className="button button-light"
+                    onClick={() => void copyPublicJobLink(selected)}
+                  >
+                    {copiedPublicJobId === selected.id ? "Link copied" : "Share this role"}
+                  </button>
+                  <button
                     className="button button-dark"
                     onClick={() => {
                       setApplying(true);
@@ -1189,6 +1220,7 @@ export default function Home() {
                     Apply for this role <span>→</span>
                   </button>
                 </div>
+                {shareNotice && <p className="cv-parse-status" role="status">{shareNotice}</p>}
               </>
             )}
           </section>

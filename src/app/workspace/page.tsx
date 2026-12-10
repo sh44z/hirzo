@@ -590,6 +590,7 @@ export default function WorkspacePage() {
   const [savingAssignmentReview, setSavingAssignmentReview] = useState(false);
   const [assignmentReviewError, setAssignmentReviewError] = useState("");
   const [copiedJobId, setCopiedJobId] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState("");
   const [pendingPayPalOrder, setPendingPayPalOrder] = useState("");
   const [capturingPayment, setCapturingPayment] = useState(false);
@@ -1359,9 +1360,21 @@ export default function WorkspacePage() {
   }
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setEmployer(null);
-    setJobs([]);
+    setLoggingOut(true);
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Could not sign out. Please try again.");
+      setEmployer(null);
+      setJobs([]);
+    } catch (logoutError) {
+      setError(
+        logoutError instanceof Error
+          ? logoutError.message
+          : "Could not sign out. Please try again.",
+      );
+    } finally {
+      setLoggingOut(false);
+    }
   }
 
   if (loading) {
@@ -1602,6 +1615,9 @@ export default function WorkspacePage() {
             <Link href="/" className="text-link">
               View job board ↗
             </Link>
+            <button className="button button-light" onClick={() => void logout()} disabled={loggingOut}>
+              {loggingOut ? "Signing out…" : "Sign out"}
+            </button>
             <button className="button button-dark" onClick={openCreateJob}>
               ＋ Post a job
             </button>
